@@ -24,6 +24,19 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equivalent(new { note.Id, Title = "New title", Body = "New body" }, updated);
     }
 
+    [Fact]
+    public async Task UpdateNote_AuthorReplacesNote_PersistsTheChange()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        await client.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = "New title", body = "New body", status = "draft" });
+
+        var stored = await ReadStoredNoteAsync(note.Id);
+        Assert.Equivalent(new { Title = "New title", Body = "New body" }, stored);
+    }
+
     [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
