@@ -29,6 +29,8 @@ Creating the first token adds local JWT settings to `NotesService.csproj` and `a
 
 The sample users are **alice** and **bob** in team 1, and **carol** in team 2. Notes are stored in `src/NotesService/notes.db`, which is created on first run.
 
+To see the main behavior in action, use the Postman collection: [Try the API with Postman](docs/postman.md).
+
 ## Test it
 
 From the repo root:
