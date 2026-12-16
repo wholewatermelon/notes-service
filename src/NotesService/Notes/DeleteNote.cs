@@ -18,6 +18,11 @@ public static class DeleteNote
             return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound);
         }
 
+        if (note.AuthorId != user.GetUserId())
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
+        }
+
         db.Notes.Remove(note);
         await db.SaveChangesAsync();
 
