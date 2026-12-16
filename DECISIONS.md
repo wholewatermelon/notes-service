@@ -2,6 +2,18 @@
 
 Decisions I made, and why. "Tradeoffs discussed" are points raised while deciding, not necessarily my reason.
 
+| Topic | Decisions |
+|---|---|
+| Language | 2 |
+| Framework | 17 |
+| Schema | 7, 18 |
+| Endpoints | 10, 14, 19 |
+| Storage | 3, 15 |
+| Identity | 4 |
+| In scope | 20 |
+| Out of scope | 9, 12 |
+| How the work was done | 1, 5 |
+
 ## 1. Test-driven development
 - **Decision:** write each test first, see it fail, then write the code to make it pass.
 - **Why:** it keeps the AI agents in check and makes sure the right thing is being built. You have to understand what you're building to write the tests.
@@ -80,3 +92,39 @@ I approved these as proposed. The reasons are the ones given in the proposal.
 - **Decision for v2, published notes:** team editing (decision 6) lets any teammate keep a former member's note up to date, so a team admin role may not be needed.
 - **Decision for v2, drafts:** they stay private to the author, even after the author leaves.
 - **Still open for v2:** whether teammates can also unpublish or delete a former member's note, and how former members reach their drafts.
+
+## Technical design
+Claude proposed these details while building the approved plan, along with the reasons.
+
+### 17. Framework: ASP.NET Core Minimal API, EF Core and xUnit
+- **Minimal API, over controllers:** five endpoints don't need the extra structure. Each endpoint has its own file, so it's easy to find and read.
+- **EF Core, used directly:** it already works as a data access layer, so a repository wrapper would add code without much benefit. The tests use a real SQLite database, so nothing needs faking.
+- **xUnit with `WebApplicationFactory`:** tests send real HTTP requests through sign-in checks, routing and the database, so they check what a client would see.
+- **Tradeoff:** endpoints depend directly on EF Core. Moving away from it would mean changing each one.
+
+### 18. Schema: teams, team members and notes
+
+| Table | Columns |
+|---|---|
+| `Teams` | ID, name |
+| `TeamMembers` | team ID and user ID, which together are the key |
+| `Notes` | ID, team ID, author ID, title, body, status, created and updated times |
+
+- **Membership has its own table:** a person can be in several teams, and one lookup answers "is this person in this team?".
+- **Each note belongs to one team:** it's the simplest model that supports team sharing.
+- **There's no users table:** users come from whoever issues the JWT, so the service only stores the ID from the token. **Tradeoff:** it can't show names or check that an author still exists.
+- **Note IDs are GUIDs:** they can't be guessed by counting.
+- **Status is a column, stored as text:** it's readable in the database, and there's no second table to keep in sync. Separate draft and published versions are left for v2.
+
+### 19. Endpoints: five REST routes under `/teams/{teamId}/notes`
+- **Decision:** create, list, read, update and delete, using the standard HTTP methods and status codes. `PLAN.md` has the full table.
+- **The team is in the URL:** every note belongs to a team, so the sign-in and membership checks are applied once to the whole group, and a new endpoint can't forget them.
+- **Publishing is part of `PUT`:** status is a field on the note, so it doesn't need its own endpoint. **Tradeoff:** a separate publish endpoint would be more explicit, and wouldn't need the title and body to be sent again.
+- **Errors use `ProblemDetails`:** it's a standard format, so clients can handle every error the same way.
+
+### 20. In scope for v1
+- Creating, reading, listing, updating and deleting notes
+- Sharing notes with a team through draft and published status
+- Checking JWTs, team membership and note ownership
+- Storage that survives a restart
+- **Why:** this is the smallest version that covers the assignment: people capture and work with their own notes, and share them with their team. Keeping it small left time for tests, reviews and a security scan.
