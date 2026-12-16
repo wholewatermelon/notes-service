@@ -80,6 +80,21 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equal("published", updated!.Status);
     }
 
+    [Fact]
+    public async Task UpdateNote_UnpublishPublishedNote_TeammateGets404Again()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published);
+        var alice = factory.CreateClientAs(TestData.Alice);
+        var bob = factory.CreateClientAs(TestData.Bob);
+        var url = $"/teams/{TestData.Team1}/notes/{note.Id}";
+        var beforeUnpublish = await bob.GetAsync(url);
+
+        await alice.PutAsJsonAsync(url, new { title = "Back to draft", body = "", status = "draft" });
+        var afterUnpublish = await bob.GetAsync(url);
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.NotFound), (beforeUnpublish.StatusCode, afterUnpublish.StatusCode));
+    }
+
     [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
