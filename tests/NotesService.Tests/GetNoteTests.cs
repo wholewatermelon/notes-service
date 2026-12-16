@@ -45,4 +45,17 @@ public class GetNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFacto
         var note = await response.Content.ReadFromJsonAsync<NoteJson>();
         Assert.Equivalent(new { published.Id, AuthorId = TestData.Alice, Status = "published" }, note);
     }
+
+    [Fact]
+    public async Task GetNote_PublishedNoteOfAnotherTeam_Returns404ProblemDetails()
+    {
+        // Alice is in team 1 only, so she must not reach team 2's note through team 1's URL.
+        var otherTeamsNote = await factory.InsertNoteAsync(TestData.Team2, TestData.Carol, NoteStatus.Published);
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes/{otherTeamsNote.Id}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 }
