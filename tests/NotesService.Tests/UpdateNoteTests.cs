@@ -156,6 +156,28 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equivalent(new { Title = "Original", Status = NoteStatus.Published }, stored);
     }
 
+    [Fact]
+    public async Task UpdateNote_InvalidFieldsOnSomeoneElsesDraft_Returns404NotValidationError()
+    {
+        var draft = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var client = factory.CreateClientAs(TestData.Bob);
+
+        var response = await client.PutAsJsonAsync($"/teams/{TestData.Team1}/notes/{draft.Id}", new { title = "" });
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task UpdateNote_InvalidFieldsOnSomeoneElsesPublishedNote_Returns403NotValidationError()
+    {
+        var published = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published);
+        var client = factory.CreateClientAs(TestData.Bob);
+
+        var response = await client.PutAsJsonAsync($"/teams/{TestData.Team1}/notes/{published.Id}", new { title = "" });
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden);
+    }
+
     [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
