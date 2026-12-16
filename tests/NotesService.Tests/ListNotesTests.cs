@@ -64,4 +64,24 @@ public class ListNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiFac
 
         Assert.Equal([newest.Id, middle.Id, oldest.Id], notes!.Select(n => n.Id));
     }
+
+    [Fact]
+    public async Task ListNotes_SameUpdatedAt_OrdersByIdSoTheOrderIsStable()
+    {
+        using var ownFactory = new NotesApiFactory();
+        var sameTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var ids = new List<Guid>();
+        for (var i = 0; i < 8; i++)
+        {
+            var note = await ownFactory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, updatedAt: sameTime);
+            ids.Add(note.Id);
+        }
+        var client = ownFactory.CreateClientAs(TestData.Alice);
+
+        var notes = await client.GetFromJsonAsync<NoteJson[]>($"/teams/{TestData.Team1}/notes");
+
+        // SQLite stores GUIDs as upper-case text, so that is the order the database sorts them in.
+        var expected = ids.OrderBy(id => id.ToString().ToUpperInvariant(), StringComparer.Ordinal);
+        Assert.Equal(expected, notes!.Select(n => n.Id));
+    }
 }
