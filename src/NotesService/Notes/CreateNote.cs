@@ -29,6 +29,6 @@ public static class CreateNote
         db.Notes.Add(note);
         await db.SaveChangesAsync();
 
-        return TypedResults.Created((string?)null, NoteResponse.From(note));
+        return TypedResults.Created($"/teams/{teamId}/notes/{note.Id}", NoteResponse.From(note));
     }
 }
