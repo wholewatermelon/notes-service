@@ -8,7 +8,7 @@ public static class NoteValidation
     {
         var errors = new Dictionary<string, string[]>();
 
-        if (title is null)
+        if (string.IsNullOrWhiteSpace(title))
         {
             errors["title"] = ["Title is required."];
         }
