@@ -48,4 +48,20 @@ public class ListNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiFac
 
         Assert.DoesNotContain(otherTeamsNote.Id, notes.Select(n => n.Id));
     }
+
+    [Fact]
+    public async Task ListNotes_Several_ReturnsMostRecentlyUpdatedFirst()
+    {
+        // Own factory: the exact order is only checkable on a database no other test writes to.
+        using var ownFactory = new NotesApiFactory();
+        var baseTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var oldest = await ownFactory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, updatedAt: baseTime);
+        var newest = await ownFactory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, updatedAt: baseTime.AddHours(2));
+        var middle = await ownFactory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, updatedAt: baseTime.AddHours(1));
+        var client = ownFactory.CreateClientAs(TestData.Alice);
+
+        var notes = await client.GetFromJsonAsync<NoteJson[]>($"/teams/{TestData.Team1}/notes");
+
+        Assert.Equal([newest.Id, middle.Id, oldest.Id], notes!.Select(n => n.Id));
+    }
 }
