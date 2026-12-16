@@ -58,4 +58,15 @@ public class GetNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFacto
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
+
+    [Fact]
+    public async Task GetNote_NoteDoesNotExist_Returns404ProblemDetails()
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 }
