@@ -8,7 +8,8 @@ public static class NoteEndpoints
     /// </summary>
     public static IEndpointRouteBuilder MapNoteEndpoints(this IEndpointRouteBuilder app)
     {
-        var notes = app.MapGroup("/teams/{teamId:int}/notes");
+        var notes = app.MapGroup("/teams/{teamId:int}/notes")
+            .RequireAuthorization();
 
         notes.MapListNotes();
 
