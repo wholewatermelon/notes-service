@@ -84,6 +84,16 @@ public class CreateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
+    [Fact]
+    public async Task CreateNote_BodyOver10000Characters_Returns400WithBodyError()
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PostAsJsonAsync($"/teams/{TestData.Team1}/notes", new { title = "Plan", body = new string('a', 10_001) });
+
+        await AssertValidationErrorAsync(response, "body");
+    }
+
     private static async Task AssertValidationErrorAsync(HttpResponseMessage response, string field)
     {
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
