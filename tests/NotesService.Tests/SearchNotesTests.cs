@@ -39,4 +39,15 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal([match.Id], ids);
     }
+
+    [Fact]
+    public async Task SearchNotes_PercentInSearch_IsMatchedLiterally()
+    {
+        var literal = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, body: "zq3 grew 100% overnight");
+        await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, body: "zq3 grew 1000 overnight");
+
+        var ids = await SearchAsAsync(TestData.Alice, "zq3 grew 100%");
+
+        Assert.Equal([literal.Id], ids);
+    }
 }
