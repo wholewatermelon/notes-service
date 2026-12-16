@@ -38,6 +38,7 @@
 - Sharing a note across teams
 - Optimistic concurrency with ETag / If-Match (needed for team editing)
 - Separate draft and published versions of one note
+- `PATCH` endpoint for partial edits
 - **Team editing of published notes, with each edit creating a draft (top v2 feature)**
 - OpenAPI polish
 

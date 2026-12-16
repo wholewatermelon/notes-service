@@ -60,3 +60,10 @@ I approved these as proposed. The reasons are the ones given in the proposal.
 ### 13. Pin the vulnerable transitive package
 - **Decision:** reference a patched `Microsoft.Bcl.Cryptography` directly.
 - **Why:** the build reported a high severity vulnerability in 10.0.2, which another package pulls in.
+
+## 14. An edit must include the note's status
+- **Decision:** `PUT` replaces the whole note, so a request without a status gets a 400 error.
+- **Why:** a client that forgets the status can't unpublish a note by accident. The mistake shows up immediately, and nothing changes.
+- **Alternatives considered:** defaulting to draft (a typo fix could hide a published note from the team), or keeping the current status (`PUT` would then replace some fields but not others).
+- **Tradeoff:** clients must always send the status, even to change only the title.
+- **v2:** a separate `PATCH` endpoint for partial edits, where fields that aren't sent stay as they are.
