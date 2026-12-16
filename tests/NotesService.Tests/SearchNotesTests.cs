@@ -50,4 +50,15 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal([literal.Id], ids);
     }
+
+    [Fact]
+    public async Task SearchNotes_UnderscoreInSearch_IsMatchedLiterally()
+    {
+        var literal = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "zq4_a");
+        await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "zq4xa");
+
+        var ids = await SearchAsAsync(TestData.Alice, "zq4_a");
+
+        Assert.Equal([literal.Id], ids);
+    }
 }
