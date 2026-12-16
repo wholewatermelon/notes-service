@@ -32,4 +32,17 @@ public class GetNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFacto
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
+
+    [Fact]
+    public async Task GetNote_TeammatesPublishedNote_Returns200WithNote()
+    {
+        var published = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published);
+        var client = factory.CreateClientAs(TestData.Bob);
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes/{published.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var note = await response.Content.ReadFromJsonAsync<NoteJson>();
+        Assert.Equivalent(new { published.Id, AuthorId = TestData.Alice, Status = "published" }, note);
+    }
 }
