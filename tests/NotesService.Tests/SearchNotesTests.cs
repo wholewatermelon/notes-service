@@ -92,4 +92,16 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal([match.Id], ids);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task SearchNotes_EmptyOrWhitespace_ReturnsFullList(string search)
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "zq8 anything");
+
+        var ids = await SearchAsAsync(TestData.Alice, search);
+
+        Assert.Contains(note.Id, ids);
+    }
 }
