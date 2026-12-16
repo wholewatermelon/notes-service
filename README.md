@@ -25,6 +25,8 @@ curl -X POST http://localhost:5213/teams/1/notes \
   -d '{"title":"Standup notes","body":"First version"}'
 ```
 
+Creating the first token adds local JWT settings to `NotesService.csproj` and `appsettings.Development.json`. The signing key stays outside the repo.
+
 The sample users are **alice** and **bob** in team 1, and **carol** in team 2. Notes are stored in `src/NotesService/notes.db`, which is created on first run.
 
 ## Test it
@@ -81,6 +83,15 @@ A plain `X-User-Id` header would be quicker to build and try, but anyone could i
 3. **Pagination and search.** The list returns every note you can see.
 4. **Team management and login.** Teams and members are sample data for now.
 5. **Database migrations**, so the schema can change without losing notes.
+
+### Before production
+
+A security scan found no vulnerabilities, but I'd do these before a real deployment:
+
+- Serve it over HTTPS only, and limit `AllowedHosts` to the real host name.
+- Refuse to start if the JWT settings are missing. Today the service starts and rejects every token.
+- Lower the request size limit from the 30 MB default, and add rate limiting.
+- Make sure clients escape note text when they display it. The API stores and returns it exactly as sent.
 
 ## How I worked
 
