@@ -74,7 +74,7 @@ Notes should survive a restart, and in-memory didn't seem like a good permanent 
 
 ### 3. JWT instead of a user ID header
 
-A plain `X-User-Id` header would be quicker to build and try, but anyone could impersonate someone else by changing it. JWT is closer to the industry standard, and it's what I use at work and in side projects.
+A plain `X-User-Id` header would be quicker to build and try, but anyone could impersonate someone else by changing it. JWTs are closer to the industry standard, and I know them from using OAuth and Amazon Cognito at work and in side projects.
 
 **Tradeoff:** you need to create a token before you can call the API. The service only checks tokens. It doesn't issue them, so there's no login.
 
