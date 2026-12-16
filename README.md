@@ -1,3 +1,91 @@
 # notes-service
 
-REST service backend for a note-taking app.
+REST service backend for a note-taking app that teams use and share.
+
+People own their notes. A new note is a private draft, and its author decides when to publish it to their team.
+
+Built with .NET 10, ASP.NET Core Minimal APIs, EF Core with SQLite, and xUnit.
+
+## Run it
+
+You need the .NET 10 SDK. Create a token for a sample user, then start the service:
+
+```
+cd src/NotesService
+dotnet user-jwts create --name alice -o token
+dotnet run --launch-profile http
+```
+
+Create a note (bash; replace `<token>`):
+
+```
+curl -X POST http://localhost:5213/teams/1/notes \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Standup notes","body":"First version"}'
+```
+
+The sample users are **alice** and **bob** in team 1, and **carol** in team 2. Notes are stored in `src/NotesService/notes.db`, which is created on first run.
+
+## Test it
+
+From the repo root:
+
+```
+dotnet test
+```
+
+The tests send HTTP requests to the real app, with signed JWTs and a temporary SQLite database.
+
+## API
+
+| Request | Success | Errors |
+|---|---|---|
+| `POST /teams/{teamId}/notes` | 201, created as a draft | 400 |
+| `GET /teams/{teamId}/notes` | 200, published notes plus your own drafts | |
+| `GET /teams/{teamId}/notes/{id}` | 200 | 404 |
+| `PUT /teams/{teamId}/notes/{id}` | 200; replaces title, body and status | 400, 403, 404 |
+| `DELETE /teams/{teamId}/notes/{id}` | 204 | 403, 404 |
+
+- **401** means the token is missing or invalid.
+- **404** means the note or team doesn't exist, or you aren't allowed to know that it does: someone else's draft, or a team you aren't in.
+- **403** means you can see the note but didn't write it, so you can't change it.
+- To publish or unpublish, send `"status": "published"` or `"status": "draft"` in a `PUT`.
+
+## Design choices
+
+### 1. Ownership, with draft and published notes
+
+I wanted people to own their notes and still share them with their team. Each note has a status: the author alone sees a draft, and the whole team can read a published note. Only the author can edit, publish or delete it.
+
+The visibility rule lives in one query (`NoteVisibility.cs`) that every endpoint reading or changing an existing note starts from, so one endpoint can't forget it and leak a draft.
+
+**Tradeoff:** teammates can't edit a published note. I'd ultimately like them to, with each edit creating a draft, but that involves too much syncing for the time I had. There's also only one copy of each note, so the author's edits to a published note are visible right away.
+
+### 2. SQLite instead of in-memory storage
+
+Notes should survive a restart, and in-memory didn't seem like a good permanent decision. SQLite stores them in a file, with no database server to install.
+
+**Tradeoff:** it took more setup than in-memory, and SQLite allows only one write at a time. The schema is created at startup without migrations, so changing the model means deleting the local database.
+
+### 3. JWT instead of a user ID header
+
+A plain `X-User-Id` header would be quicker to build and try, but anyone could impersonate someone else by changing it. JWT is closer to the industry standard, and it's what I use at work and in side projects.
+
+**Tradeoff:** you need to create a token before you can call the API. The service only checks tokens. It doesn't issue them, so there's no login.
+
+## What I'd change with more time
+
+1. **Team editing.** Teammates could edit a published note, with each edit creating a draft. This needs separate draft and published versions, and conflict protection (ETag / If-Match) so people don't overwrite each other.
+2. **`PATCH` for partial edits.** `PUT` replaces the whole note and requires the status, so a client can't unpublish a note by forgetting to send it.
+3. **Pagination and search.** The list returns every note you can see.
+4. **Team management and login.** Teams and members are sample data for now.
+5. **Database migrations**, so the schema can change without losing notes.
+
+## How I worked
+
+I worked test first and directed AI agents, with every change reviewed before it was merged. The tests kept the agents in check, and you have to understand what you're building to write them. The commit history shows the failing test before the code for most behaviors.
+
+- [`DECISIONS.md`](DECISIONS.md): every decision, and why
+- [`PLAN.md`](PLAN.md): scope and build order
+- [`CLAUDE.md`](CLAUDE.md): the rules the agents followed
