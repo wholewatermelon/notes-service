@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Microsoft.AspNetCore.Http;
 using NotesService.Tests.Infrastructure;
 
@@ -104,6 +105,22 @@ public class CreateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var note = await response.Content.ReadFromJsonAsync<NoteJson>();
         Assert.Equal("", note!.Body);
+    }
+
+    [Theory]
+    [InlineData("{ \"title\": ")]
+    [InlineData("")]
+    [InlineData("null")]
+    public async Task CreateNote_MalformedOrMissingJson_Returns400ProblemDetails(string json)
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PostAsync(
+            $"/teams/{TestData.Team1}/notes", new StringContent(json, Encoding.UTF8, "application/json"));
+
+        Assert.Equal(
+            (HttpStatusCode.BadRequest, "application/problem+json"),
+            (response.StatusCode, response.Content.Headers.ContentType?.MediaType));
     }
 
     private static async Task AssertValidationErrorAsync(HttpResponseMessage response, string field)
