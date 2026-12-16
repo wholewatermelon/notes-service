@@ -28,4 +28,25 @@ public class NotesAccessTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ListNotes_TokenSignedWithWrongKey_Returns401()
+    {
+        var wrongKey = Convert.ToBase64String("a-different-key-that-the-service-does-not-trust"u8.ToArray());
+        var client = factory.CreateClientWithToken(TestTokens.Create(TestData.Alice, signingKeyBase64: wrongKey));
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ListNotes_ExpiredToken_Returns401()
+    {
+        var client = factory.CreateClientWithToken(TestTokens.Create(TestData.Alice, expires: DateTime.UtcNow.AddHours(-1)));
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
