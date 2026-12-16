@@ -18,4 +18,14 @@ public class NotesAccessTests(NotesApiFactory factory) : IClassFixture<NotesApiF
         var notes = await response.Content.ReadFromJsonAsync<object[]>();
         Assert.Empty(notes!);
     }
+
+    [Fact]
+    public async Task ListNotes_NoToken_Returns401()
+    {
+        var client = factory.CreateClient();
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
