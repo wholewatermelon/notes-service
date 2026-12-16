@@ -125,6 +125,37 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         await AssertValidationErrorsAsync(response, "title", "body", "status");
     }
 
+    [Fact]
+    public async Task UpdateNote_BodyOmitted_StoresEmptyBody()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = "Title only", status = "draft" });
+
+        var updated = await response.Content.ReadFromJsonAsync<NoteJson>();
+        Assert.Equal("", updated!.Body);
+    }
+
+    [Theory]
+    [InlineData("\"archived\"")]
+    [InlineData("1")]
+    [InlineData("0")]
+    public async Task UpdateNote_UnknownOrIntegerStatus_Returns400ProblemDetailsAndLeavesNoteUnchanged(string status)
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "Original");
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PutAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}",
+            new StringContent($$"""{ "title": "T", "body": "B", "status": {{status}} }""", Encoding.UTF8, "application/json"));
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest);
+        var stored = await ReadStoredNoteAsync(note.Id);
+        Assert.Equivalent(new { Title = "Original", Status = NoteStatus.Published }, stored);
+    }
+
     [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
