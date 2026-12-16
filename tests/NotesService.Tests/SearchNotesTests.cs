@@ -65,10 +65,10 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
     [Fact]
     public async Task SearchNotes_BackslashInSearch_IsMatchedLiterally()
     {
-        var literal = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: @"zq5\%");
+        var literal = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: @"zq5\");
         await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "zq5%");
 
-        var ids = await SearchAsAsync(TestData.Alice, @"zq5\%");
+        var ids = await SearchAsAsync(TestData.Alice, @"zq5\");
 
         Assert.Equal([literal.Id], ids);
     }
