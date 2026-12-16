@@ -1,5 +1,7 @@
 # notes-service
 
+[![Tests](https://github.com/wholewatermelon/notes-service/actions/workflows/tests.yml/badge.svg)](https://github.com/wholewatermelon/notes-service/actions/workflows/tests.yml)
+
 REST service backend for a note-taking app that teams use and share.
 
 People own their notes. A new note is a private draft, and its author decides when to publish it to their team.
@@ -41,7 +43,7 @@ From the repo root:
 dotnet test
 ```
 
-The tests send HTTP requests to the real app, with signed JWTs and a temporary SQLite database.
+The tests send HTTP requests to the real app, with signed JWTs and a temporary SQLite database. GitHub also runs them on every push to `main`.
 
 ## API
 
