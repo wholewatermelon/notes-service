@@ -49,4 +49,15 @@ public class NotesAccessTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task ListNotes_CallerNotInTeam_Returns404ProblemDetails()
+    {
+        var client = factory.CreateClientAs(TestData.Carol);
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 }
