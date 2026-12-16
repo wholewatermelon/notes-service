@@ -82,4 +82,14 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal([match.Id], ids);
     }
+
+    [Fact]
+    public async Task SearchNotes_SurroundingSpaces_AreTrimmed()
+    {
+        var match = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "zq7standup");
+
+        var ids = await SearchAsAsync(TestData.Alice, "  zq7standup  ");
+
+        Assert.Equal([match.Id], ids);
+    }
 }
