@@ -57,7 +57,7 @@ Leave `noteId` empty. Request 03 fills it in.
 
 ### 4. Run it
 
-Click **...** next to the collection name, choose **Run**, and keep the requests in order. All 16 requests run, and all 21 checks should pass.
+Click **...** next to the collection name, choose **Run**, and keep the requests in order. All 18 requests run, and all 25 checks should pass.
 
 ## What it shows
 
@@ -65,11 +65,11 @@ Click **...** next to the collection name, choose **Run**, and keep the requests
 |---|---|
 | 01–02 | A request without a token gets 401. Someone outside the team gets 404. |
 | 03–05 | Alice creates a draft and can read it. A blank title gets 400. |
-| 06–07 | Bob can't see Alice's draft, directly or in the team's list. |
-| 08–10 | Alice publishes the note, and Bob can now read it. |
-| 11–12 | Bob can't edit or delete Alice's note (403). |
-| 13–14 | Alice unpublishes the note, and Bob can't see it again. |
-| 15–16 | Alice deletes the note, and it's gone. |
+| 06–08 | Bob can't see Alice's draft directly, in the team's list, or by searching. |
+| 09–12 | Alice publishes the note. Bob can now read it, see it in the list, and find it by searching. |
+| 13–14 | Bob can't edit or delete Alice's note (403). |
+| 15–16 | Alice unpublishes the note, and Bob can't see it again. |
+| 17–18 | Alice deletes the note, and it's gone. |
 
 ## Troubleshooting
 

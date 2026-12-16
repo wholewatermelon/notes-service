@@ -254,7 +254,37 @@
       ]
     },
     {
-      "name": "08 Alice publishes",
+      "name": "08 Bob's search doesn't find the draft",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/teams/1/notes?search=standup",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{bobToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('search hides the note', () => pm.expect(pm.response.json().some(n => n.id === pm.collectionVariables.get('noteId'))).to.equal(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Alice publishes",
       "request": {
         "method": "PUT",
         "header": [
@@ -298,7 +328,7 @@
       ]
     },
     {
-      "name": "09 Bob reads the published note",
+      "name": "10 Bob reads the published note",
       "request": {
         "method": "GET",
         "header": [],
@@ -327,7 +357,7 @@
       ]
     },
     {
-      "name": "10 Bob's list includes it",
+      "name": "11 Bob's list includes it",
       "request": {
         "method": "GET",
         "header": [],
@@ -357,7 +387,37 @@
       ]
     },
     {
-      "name": "11 Bob can't edit it",
+      "name": "12 Bob's search finds it",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/teams/1/notes?search=standup",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{bobToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('search finds the note', () => pm.expect(pm.response.json().some(n => n.id === pm.collectionVariables.get('noteId'))).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Bob can't edit it",
       "request": {
         "method": "PUT",
         "header": [
@@ -400,7 +460,7 @@
       ]
     },
     {
-      "name": "12 Bob can't delete it",
+      "name": "14 Bob can't delete it",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -429,7 +489,7 @@
       ]
     },
     {
-      "name": "13 Alice unpublishes",
+      "name": "15 Alice unpublishes",
       "request": {
         "method": "PUT",
         "header": [
@@ -473,7 +533,7 @@
       ]
     },
     {
-      "name": "14 Bob can't see it again",
+      "name": "16 Bob can't see it again",
       "request": {
         "method": "GET",
         "header": [],
@@ -502,7 +562,7 @@
       ]
     },
     {
-      "name": "15 Alice deletes it",
+      "name": "17 Alice deletes it",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -531,7 +591,7 @@
       ]
     },
     {
-      "name": "16 The note is gone",
+      "name": "18 The note is gone",
       "request": {
         "method": "GET",
         "header": [],
