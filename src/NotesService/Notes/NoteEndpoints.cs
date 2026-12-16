@@ -16,6 +16,7 @@ public static class NoteEndpoints
         notes.MapCreateNote();
         notes.MapGetNote();
         notes.MapDeleteNote();
+        notes.MapUpdateNote();
 
         return app;
     }
