@@ -17,7 +17,12 @@ public static class UpdateNote
     {
         var note = await db.Notes.VisibleTo(teamId, user.GetUserId()).FirstOrDefaultAsync(n => n.Id == id);
 
-        note!.Title = request.Title!;
+        if (note is null)
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound);
+        }
+
+        note.Title = request.Title!;
         note.Body = request.Body ?? "";
         await db.SaveChangesAsync();
 
