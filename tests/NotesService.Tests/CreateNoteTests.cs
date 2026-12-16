@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Http;
 using NotesService.Tests.Infrastructure;
 
 namespace NotesService.Tests;
@@ -41,5 +42,22 @@ public class CreateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
 
         var note = await response.Content.ReadFromJsonAsync<NoteJson>();
         Assert.Equal(note!.CreatedAt, note.UpdatedAt);
+    }
+
+    [Fact]
+    public async Task CreateNote_MissingTitle_Returns400WithTitleError()
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PostAsJsonAsync($"/teams/{TestData.Team1}/notes", new { body = "No title" });
+
+        await AssertValidationErrorAsync(response, "title");
+    }
+
+    private static async Task AssertValidationErrorAsync(HttpResponseMessage response, string field)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+        Assert.Contains(field, problem!.Errors.Keys);
     }
 }
