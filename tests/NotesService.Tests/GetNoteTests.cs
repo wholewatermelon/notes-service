@@ -20,4 +20,16 @@ public class GetNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFacto
         var note = await response.Content.ReadFromJsonAsync<NoteJson>();
         Assert.Equivalent(new { draft.Id, Title = "My draft", Status = "draft" }, note);
     }
+
+    [Fact]
+    public async Task GetNote_TeammatesDraft_Returns404ProblemDetails()
+    {
+        var draft = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var client = factory.CreateClientAs(TestData.Bob);
+
+        var response = await client.GetAsync($"/teams/{TestData.Team1}/notes/{draft.Id}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 }
