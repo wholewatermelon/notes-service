@@ -114,4 +114,14 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Empty(ids);
     }
+
+    [Fact]
+    public async Task SearchNotes_MatchingTeammatesDraft_IsNotReturned()
+    {
+        var draft = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft, title: "zq10 secret");
+
+        var ids = await SearchAsAsync(TestData.Bob, "zq10");
+
+        Assert.DoesNotContain(draft.Id, ids);
+    }
 }
