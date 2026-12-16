@@ -22,7 +22,10 @@ Decisions I made, and why. "Tradeoffs discussed" are points raised while decidin
 
 ## 5. AI agents build, with code review on every change
 - **Decision:** Claude acts as product manager and delegates pieces to subagents that follow `CLAUDE.md`. Every change is code reviewed by Claude or another agent. I approve the plan before work starts.
-- **Why:** _to confirm_
+- **Why:**
+  - Less expensive agents can do the more trivial work. That's a better use of tokens, and I don't want to run out during a time crunch.
+  - Frequent code checks keep the work from veering off course.
+  - I work the same way at my job.
 
 ## 6. Only the original author can edit a note
 - **Decision:** individuals own their notes. Teammates can read a published note but not edit it.
