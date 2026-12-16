@@ -29,10 +29,31 @@ Decisions I made, and why. "Tradeoffs discussed" are points raised while decidin
 - **Why:** I'd ultimately like teammates to edit published notes, with each edit creating a draft, but that involves too much syncing for the time available.
 - **v2 / if time allowed:** team editing of published notes through drafts.
 
-## Proposed, not yet confirmed by me
-- **Draft and published status:** new notes are drafts only the author can see. The author publishes them to the team and can unpublish them.
-- **Author only:** publishing and deleting are also limited to the author.
-- **No edit conflict protection (ETag) in v1:** only one person can edit a note, so the remaining risk is one author on two devices, where the last save wins. Team editing in v2 would need it.
-- **Non-members get 404, not 403:** the API doesn't reveal which teams exist.
-- **Teams and members are sample data:** no endpoints to manage them.
-- **Out of scope:** login and token issuing, search, filtering, pagination, tags, and sharing a note across teams.
+## Approved with the v1 plan
+I approved these as proposed. The reasons are the ones given in the proposal.
+
+### 7. Notes have a draft or published status
+- **Decision:** new notes are drafts only the author can see. The author can publish them to the team, and unpublish them.
+- **Why:** individuals own their notes but can still share them. It's in v1 because every read has to respect visibility, so adding it later risks leaking a draft.
+- **Tradeoff:** there's one copy of each note, so edits to a published note are visible to the team immediately.
+
+### 8. Only the author can publish or delete a note
+- **Why:** it follows from individual ownership.
+
+### 9. No edit conflict protection (ETag / If-Match) in v1
+- **Why:** only the author can edit, so teammates can't overwrite each other.
+- **Tradeoff:** if one author edits on two devices, the last save wins. Team editing in v2 would need this protection.
+
+### 10. Non-members get 404, not 403
+- **Why:** the API doesn't reveal which teams exist. Teammates also get 404 for someone else's draft. They get 403 if they try to change a published note they can already see.
+
+### 11. Teams and members are sample data
+- **Why:** it keeps the time for notes. There are no endpoints to manage teams.
+
+### 12. Out of scope for v1
+- Login and token issuing, search, filtering, pagination, tags, and sharing a note across teams.
+- **Why:** limited time (3 hours).
+
+### 13. Pin the vulnerable transitive package
+- **Decision:** reference a patched `Microsoft.Bcl.Cryptography` directly.
+- **Why:** the build reported a high severity vulnerability in 10.0.2, which another package pulls in.

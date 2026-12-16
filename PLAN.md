@@ -28,13 +28,15 @@
 - Notes CRUD: title, body, author, team, created/updated timestamps
 - Team sharing: a note belongs to one team. Members can read it once published; only the author can edit it
 - JWT bearer authentication (tokens issued outside the service)
-- Optimistic concurrency on edits with ETag / If-Match
+- Draft and published status: drafts are visible only to the author
 - SQLite persistence with EF Core
 
 ### Out of scope (README "what I'd change with more time" candidates)
 - Login, registration and token issuing
 - Search, filtering, pagination and tags
 - Sharing a note across teams
+- Optimistic concurrency with ETag / If-Match (needed for team editing)
+- Separate draft and published versions of one note
 - **Team editing of published notes, with each edit creating a draft (top v2 feature)**
 - OpenAPI polish
 
@@ -43,11 +45,25 @@
 2.
 3.
 
+## API
+All routes need a valid JWT, or they return 401. Non-members of the team get 404. Errors use `ProblemDetails`.
+
+| Request | Success | Main errors |
+|---|---|---|
+| `POST /teams/{teamId}/notes` | 201 + Location, created as a draft | 400 |
+| `GET /teams/{teamId}/notes` | 200, published notes plus the caller's own drafts | |
+| `GET /teams/{teamId}/notes/{id}` | 200 | 404 if missing or someone else's draft |
+| `PUT /teams/{teamId}/notes/{id}` | 200; updates title, body and status (`draft` or `published`) | 400, 403 if not the author, 404 |
+| `DELETE /teams/{teamId}/notes/{id}` | 204 | 403 if not the author, 404 |
+
 ## Build order
-1. Setup, and 401 for unauthenticated requests
-2. Create and get a note
-3. Team membership checks
-4. List, update and delete
-5. ETag concurrency
-6. Validation and edge cases
-7. README
+Subagents build each piece test first, following `CLAUDE.md`. Every change is reviewed before it's merged, and commits aren't squashed.
+
+| # | Piece | Builder | Reviewer |
+|---|---|---|---|
+| 1 | Foundation: JWT, database, sample teams, test setup | Opus | Claude (lead) |
+| 2 | Create and read a note, including draft visibility | Opus | Claude (lead) |
+| 3 | List and delete (parallel with 4) | Sonnet | Claude (lead) |
+| 4 | Edit and publish (parallel with 3) | Sonnet | Claude (lead) |
+| 5 | Final check of the whole service | Claude (lead) fixes | New Opus agent |
+| 6 | README | Claude (lead) | Me |
