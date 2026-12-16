@@ -28,4 +28,15 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal([match.Id], ids);
     }
+
+    [Fact]
+    public async Task SearchNotes_TextInBody_ReturnsOnlyMatchingNote()
+    {
+        var match = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, body: "notes about zq2body today");
+        await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, body: "Unrelated");
+
+        var ids = await SearchAsAsync(TestData.Alice, "zq2body");
+
+        Assert.Equal([match.Id], ids);
+    }
 }
