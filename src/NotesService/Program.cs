@@ -15,6 +15,9 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
 });
 builder.Services.AddAuthorization();
 
+// Every error response, including bare ones like 401, gets a ProblemDetails body.
+builder.Services.AddProblemDetails();
+
 // Enums travel as lowercase names ("draft", "published") rather than numbers.
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
@@ -30,6 +33,11 @@ using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<NotesDbContext>().Database.EnsureCreated();
 }
+
+// Before authentication, so the 401 challenge passes through it and gets a body.
+app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapNoteEndpoints();
 
