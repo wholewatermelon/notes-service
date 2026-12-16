@@ -22,24 +22,20 @@
 ## Time
 - Deadline: **01:35 MST (2026-12-16)**. At 22:49 there was 2h46m left.
 
-## Scope (to be decided by me)
-_Areas to decide as in or out. Nothing is in scope until I mark it._
-
-- Notes CRUD (create, read, list, update, delete)
-- Teams, and how notes are shared within or across teams
-- Users and identity (real auth vs. a simulated user, for example an `X-User-Id` header)
-- Authorization (who can read or edit which notes)
-- Note fields (title, body, tags, timestamps, author)
-- Search, filtering and pagination on list endpoints
-- Concurrency on edits (for example, ETag / If-Match vs. last write wins)
-- Persistence (in-memory vs. SQLite/EF Core)
-- API docs (OpenAPI/Swagger)
+## Scope
 
 ### In scope
--
+- Notes CRUD: title, body, author, team, created/updated timestamps
+- Team sharing: a note belongs to one team, and that team's members can read and edit it
+- JWT bearer authentication (tokens issued outside the service)
+- Optimistic concurrency on edits with ETag / If-Match
+- SQLite persistence with EF Core
 
 ### Out of scope (README "what I'd change with more time" candidates)
--
+- Login, registration and token issuing
+- Search, filtering, pagination and tags
+- Sharing a note across teams
+- OpenAPI polish
 
 ## Design choices to write up (fill in as they happen)
 1.
@@ -47,4 +43,10 @@ _Areas to decide as in or out. Nothing is in scope until I mark it._
 3.
 
 ## Build order
-_Filled in once scope is decided._
+1. Setup, and 401 for unauthenticated requests
+2. Create and get a note
+3. Team membership checks
+4. List, update and delete
+5. ETag concurrency
+6. Validation and edge cases
+7. README
