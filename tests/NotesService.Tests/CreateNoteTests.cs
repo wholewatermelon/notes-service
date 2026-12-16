@@ -31,4 +31,15 @@ public class CreateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         var note = await response.Content.ReadFromJsonAsync<NoteJson>();
         Assert.Equal($"/teams/{TestData.Team1}/notes/{note!.Id}", response.Headers.Location?.OriginalString);
     }
+
+    [Fact]
+    public async Task CreateNote_ValidNote_SetsUpdatedAtEqualToCreatedAt()
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PostAsJsonAsync($"/teams/{TestData.Team1}/notes", new { title = "Plan", body = "" });
+
+        var note = await response.Content.ReadFromJsonAsync<NoteJson>();
+        Assert.Equal(note!.CreatedAt, note.UpdatedAt);
+    }
 }
