@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using NotesService.Data;
 using NotesService.Notes;
@@ -12,6 +14,10 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
     options.MapInboundClaims = false;
 });
 builder.Services.AddAuthorization();
+
+// Enums travel as lowercase names ("draft", "published") rather than numbers.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 
 // The connection string is read when the context is created, so tests can override it.
 builder.Services.AddDbContext<NotesDbContext>(options =>

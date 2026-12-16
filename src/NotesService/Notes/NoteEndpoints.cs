@@ -13,6 +13,7 @@ public static class NoteEndpoints
             .AddEndpointFilter<TeamMembershipFilter>();
 
         notes.MapListNotes();
+        notes.MapCreateNote();
 
         return app;
     }
