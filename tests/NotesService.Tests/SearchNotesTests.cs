@@ -116,13 +116,24 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
     }
 
     [Fact]
-    public async Task SearchNotes_MatchingTeammatesDraft_IsNotReturned()
+    public async Task SearchNotes_MatchingTeammatesDraftAndPublishedNote_ReturnsOnlyPublishedNote()
     {
-        var draft = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft, title: "zq10 secret");
+        await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft, title: "zq10 secret");
+        var published = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "zq10 shared");
 
         var ids = await SearchAsAsync(TestData.Bob, "zq10");
 
-        Assert.DoesNotContain(draft.Id, ids);
+        Assert.Equal([published.Id], ids);
+    }
+
+    [Fact]
+    public async Task SearchNotes_MatchingOwnDraft_IsReturned()
+    {
+        var ownDraft = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft, title: "zq12 my draft");
+
+        var ids = await SearchAsAsync(TestData.Alice, "zq12");
+
+        Assert.Equal([ownDraft.Id], ids);
     }
 
     [Fact]
