@@ -96,6 +96,7 @@ A security scan found no vulnerabilities, but I'd do these before a real deploym
 - Serve it over HTTPS only, and limit `AllowedHosts` to the real host name.
 - Refuse to start if the JWT settings are missing. Today the service starts and rejects every token.
 - Lower the request size limit from the 30 MB default, and add rate limiting.
+- Move to a production database (item 2 above) with backups. Today the data is in one local file.
 - Make sure clients escape note text when they display it. The API stores and returns it exactly as sent.
 
 ## How I worked
