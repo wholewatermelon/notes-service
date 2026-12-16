@@ -1,0 +1,31 @@
+using System.Net.Http.Json;
+using NotesService.Data;
+using NotesService.Tests.Infrastructure;
+
+namespace NotesService.Tests;
+
+/// <summary>
+/// GET /teams/{teamId}/notes. Tests share one database, so they assert on specific note IDs
+/// rather than on the whole list.
+/// </summary>
+public class ListNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiFactory>
+{
+    private async Task<NoteJson[]> ListAsAsync(string userId, int teamId = TestData.Team1)
+    {
+        var client = factory.CreateClientAs(userId);
+        var notes = await client.GetFromJsonAsync<NoteJson[]>($"/teams/{teamId}/notes");
+        return notes!;
+    }
+
+    [Fact]
+    public async Task ListNotes_TeammatesPublishedNoteAndOwnDraft_ReturnsBoth()
+    {
+        var published = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published);
+        var ownDraft = await factory.InsertNoteAsync(TestData.Team1, TestData.Bob, NoteStatus.Draft);
+
+        var notes = await ListAsAsync(TestData.Bob);
+
+        Assert.Contains(published.Id, notes.Select(n => n.Id));
+        Assert.Contains(ownDraft.Id, notes.Select(n => n.Id));
+    }
+}
