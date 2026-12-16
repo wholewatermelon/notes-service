@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using NotesService.Data;
 using NotesService.Notes;
@@ -12,6 +13,21 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
 {
     // Keep JWT claim names as issued, so the user ID is in "sub".
     options.MapInboundClaims = false;
+
+    // Every endpoint needs the user ID, so a token without "sub" is rejected as 401 here
+    // rather than failing later inside an endpoint.
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = context =>
+        {
+            if (context.Principal?.FindFirst("sub") is null)
+            {
+                context.Fail("The token has no 'sub' claim.");
+            }
+
+            return Task.CompletedTask;
+        },
+    };
 });
 builder.Services.AddAuthorization();
 
