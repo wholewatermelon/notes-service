@@ -69,4 +69,16 @@ public class GetNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFacto
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
+
+    [Fact]
+    public async Task GetNote_ReadBackFromDatabase_ReturnsTimestampsAsUtc()
+    {
+        // SQLite stores no DateTimeKind, so this checks the UTC "Z" survives the round trip.
+        var stored = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var note = await client.GetFromJsonAsync<NoteJson>($"/teams/{TestData.Team1}/notes/{stored.Id}");
+
+        Assert.Equal((true, true), (note!.CreatedAt.EndsWith('Z'), note.UpdatedAt.EndsWith('Z')));
+    }
 }
