@@ -23,4 +23,12 @@ public class NoteStatusJsonTests(NotesApiFactory factory) : IClassFixture<NotesA
     {
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<NoteStatus>(json, ApiJsonOptions));
     }
+
+    [Fact]
+    public void Deserialize_LowercaseStatusName_ReadsStatus()
+    {
+        var status = JsonSerializer.Deserialize<NoteStatus>("\"published\"", ApiJsonOptions);
+
+        Assert.Equal(NoteStatus.Published, status);
+    }
 }
