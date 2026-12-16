@@ -9,7 +9,8 @@ public static class NoteEndpoints
     public static IEndpointRouteBuilder MapNoteEndpoints(this IEndpointRouteBuilder app)
     {
         var notes = app.MapGroup("/teams/{teamId:int}/notes")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .AddEndpointFilter<TeamMembershipFilter>();
 
         notes.MapListNotes();
 

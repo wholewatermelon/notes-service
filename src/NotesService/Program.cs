@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using NotesService.Data;
 using NotesService.Notes;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,7 +13,17 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
 });
 builder.Services.AddAuthorization();
 
+// The connection string is read when the context is created, so tests can override it.
+builder.Services.AddDbContext<NotesDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Notes")));
+
 var app = builder.Build();
+
+// No migrations in v1: create the schema and sample data on first run.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<NotesDbContext>().Database.EnsureCreated();
+}
 
 app.MapNoteEndpoints();
 
