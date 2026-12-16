@@ -1,6 +1,30 @@
+using Microsoft.EntityFrameworkCore;
+using NotesService.Data;
+using NotesService.Notes;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Issuer, audience and signing keys bind from Authentication:Schemes:Bearer,
+// which `dotnet user-jwts` fills in for Development.
+builder.Services.AddAuthentication().AddJwtBearer(options =>
+{
+    // Keep JWT claim names as issued, so the user ID is in "sub".
+    options.MapInboundClaims = false;
+});
+builder.Services.AddAuthorization();
+
+// The connection string is read when the context is created, so tests can override it.
+builder.Services.AddDbContext<NotesDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Notes")));
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+// No migrations in v1: create the schema and sample data on first run.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<NotesDbContext>().Database.EnsureCreated();
+}
+
+app.MapNoteEndpoints();
 
 app.Run();
