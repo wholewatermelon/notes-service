@@ -3,6 +3,8 @@ namespace NotesService.Notes;
 /// <summary>Rules for a note's title and body, shared by create and update.</summary>
 public static class NoteValidation
 {
+    public const int TitleMaxLength = 200;
+
     /// <summary>Returns errors keyed by JSON field name; empty when the input is valid.</summary>
     public static Dictionary<string, string[]> Validate(string? title, string? body)
     {
@@ -11,6 +13,10 @@ public static class NoteValidation
         if (string.IsNullOrWhiteSpace(title))
         {
             errors["title"] = ["Title is required."];
+        }
+        else if (title.Length > TitleMaxLength)
+        {
+            errors["title"] = [$"Title must be at most {TitleMaxLength} characters."];
         }
 
         return errors;
