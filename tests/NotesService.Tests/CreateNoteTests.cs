@@ -1,0 +1,23 @@
+using System.Net;
+using System.Net.Http.Json;
+using NotesService.Tests.Infrastructure;
+
+namespace NotesService.Tests;
+
+/// <summary>POST /teams/{teamId}/notes: creating a draft note.</summary>
+public class CreateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFactory>
+{
+    [Fact]
+    public async Task CreateNote_ValidNote_Returns201WithDraftNote()
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PostAsJsonAsync($"/teams/{TestData.Team1}/notes", new { title = "Plan", body = "Ship v1" });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var note = await response.Content.ReadFromJsonAsync<NoteJson>();
+        Assert.Equivalent(
+            new { TeamId = TestData.Team1, AuthorId = TestData.Alice, Title = "Plan", Body = "Ship v1", Status = "draft" },
+            note);
+    }
+}
