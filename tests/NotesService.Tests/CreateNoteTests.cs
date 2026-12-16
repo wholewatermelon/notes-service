@@ -54,6 +54,16 @@ public class CreateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         await AssertValidationErrorAsync(response, "title");
     }
 
+    [Fact]
+    public async Task CreateNote_WhitespaceTitle_Returns400WithTitleError()
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PostAsJsonAsync($"/teams/{TestData.Team1}/notes", new { title = "   ", body = "" });
+
+        await AssertValidationErrorAsync(response, "title");
+    }
+
     private static async Task AssertValidationErrorAsync(HttpResponseMessage response, string field)
     {
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
