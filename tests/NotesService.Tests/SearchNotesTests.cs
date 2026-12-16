@@ -72,4 +72,14 @@ public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiF
 
         Assert.Equal([literal.Id], ids);
     }
+
+    [Fact]
+    public async Task SearchNotes_DifferentCase_StillMatches()
+    {
+        var match = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "ZQ6 Standup");
+
+        var ids = await SearchAsAsync(TestData.Alice, "zq6 STANDUP");
+
+        Assert.Equal([match.Id], ids);
+    }
 }
