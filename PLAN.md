@@ -31,10 +31,11 @@
 - JWT bearer authentication (tokens issued outside the service)
 - Draft and published status: drafts are visible only to the author
 - SQLite persistence with EF Core
+- Search by title and body (added after the first plan)
 
 ### Out of scope (README "what I'd change with more time" candidates)
 - Login, registration and token issuing
-- Search, filtering, pagination and tags
+- Filtering, pagination and tags
 - Sharing a note across teams
 - Optimistic concurrency with ETag / If-Match (needed for team editing)
 - Separate draft and published versions of one note
@@ -53,7 +54,7 @@ All routes need a valid JWT, or they return 401. Non-members of the team get 404
 | Request | Success | Main errors |
 |---|---|---|
 | `POST /teams/{teamId}/notes` | 201 + Location, created as a draft | 400 |
-| `GET /teams/{teamId}/notes` | 200, published notes plus the caller's own drafts | |
+| `GET /teams/{teamId}/notes` | 200, published notes plus the caller's own drafts; `?search=text` matches title or body | |
 | `GET /teams/{teamId}/notes/{id}` | 200 | 404 if missing or someone else's draft |
 | `PUT /teams/{teamId}/notes/{id}` | 200; updates title, body and status (`draft` or `published`) | 400, 403 if not the author, 404 |
 | `DELETE /teams/{teamId}/notes/{id}` | 204 | 403 if not the author, 404 |

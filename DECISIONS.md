@@ -10,7 +10,8 @@ Decisions I made, and why. "Tradeoffs discussed" are points raised while decidin
 | Endpoints | 10, 14, 19 |
 | Storage | 3, 15 |
 | Identity | 4 |
-| In scope | 20 |
+| How I read the assignment | 21 |
+| In scope | 20, 22 |
 | Out of scope | 9, 12 |
 | How the work was done | 1, 5 |
 
@@ -66,7 +67,7 @@ I approved these as proposed. The reasons are the ones given in the proposal.
 - **Why:** it keeps the time for notes. There are no endpoints to manage teams.
 
 ### 12. Out of scope for v1
-- Login and token issuing, search, filtering, pagination, tags, and sharing a note across teams.
+- Login and token issuing, filtering, pagination, tags, and sharing a note across teams.
 - **Why:** limited time (3 hours).
 
 ### 13. Pin the vulnerable transitive package
@@ -128,3 +129,16 @@ Claude proposed these details while building the approved plan, along with the r
 - Checking JWTs, team membership and note ownership
 - Storage that survives a restart
 - **Why:** this is the smallest version that covers the assignment: people capture and work with their own notes, and share them with their team. Keeping it small left time for tests, reviews and a security scan.
+
+## Added after the v1 plan
+
+### 21. How I read the assignment
+- **Decision:** "used and shared amongst several small teams" means several teams share one service. Each team's notes stay separate.
+- **Why:** the sentence describes the service as shared, and the next one says users work with "their notes".
+- **Other reading considered:** sharing a note with other teams. It's left for later, because it changes the rule that decides who can see a note, which is the riskiest code to change late.
+
+### 22. Search on the notes list
+- **Decision:** `GET /teams/{teamId}/notes?search=text` finds notes whose title or body contains the text. It was out of scope in the original plan.
+- **Why:** the assignment says people need to "work with" their notes, and that includes finding them.
+- **How it stays safe:** it filters the existing list, so the same rule still hides teammates' drafts and other teams' notes.
+- **Tradeoff:** it matches exact text and checks every note the person can see, which is fine for small teams. It ignores case for English letters only, because of how SQLite compares text. Full-text search would be the next step.

@@ -4,6 +4,8 @@ REST service backend for a note-taking app that teams use and share.
 
 People own their notes. A new note is a private draft, and its author decides when to publish it to their team.
 
+**How I read the assignment:** several small teams share one service, and each team's notes stay separate. People own their notes, and choose when to share them with their team. Sharing a note with other teams is something I'd add later.
+
 Built with .NET 10, ASP.NET Core Minimal APIs, EF Core with SQLite, and xUnit.
 
 ## Run it
@@ -46,7 +48,7 @@ The tests send HTTP requests to the real app, with signed JWTs and a temporary S
 | Request | Success | Errors |
 |---|---|---|
 | `POST /teams/{teamId}/notes` | 201, created as a draft | 400 |
-| `GET /teams/{teamId}/notes` | 200, published notes plus your own drafts | |
+| `GET /teams/{teamId}/notes` | 200, published notes plus your own drafts. Add `?search=text` to search titles and bodies | |
 | `GET /teams/{teamId}/notes/{id}` | 200 | 404 |
 | `PUT /teams/{teamId}/notes/{id}` | 200; replaces title, body and status | 400, 403, 404 |
 | `DELETE /teams/{teamId}/notes/{id}` | 204 | 403, 404 |
@@ -83,8 +85,9 @@ A plain `X-User-Id` header would be quicker to build and try, but anyone could i
 1. **Team editing.** Teammates could edit a published note, with each edit creating a draft. This needs separate draft and published versions, and conflict protection (ETag / If-Match) so people don't overwrite each other.
 2. **A production database.** SQLite allows one write at a time and keeps its data in a local file, so it wouldn't suit several copies of the service. I'd move to PostgreSQL or SQL Server, with migrations. I considered a document database, because notes look like documents, but who can see a note depends on relationships between users, teams and notes, which suits a relational database. I'd reconsider if notes became rich, nested content.
 3. **`PATCH` for partial edits.** `PUT` replaces the whole note and requires the status, so a client can't unpublish a note by forgetting to send it.
-4. **Pagination and search.** The list returns every note you can see.
-5. **Login and team management.** I'd use an identity provider, such as Amazon Cognito, to handle login and issue the tokens, instead of building that into the service. Teams and members are sample data for now, so they'd need endpoints to manage them.
+4. **Sharing a note with other teams.** Each note belongs to one team for now. This would change the rule that decides who can see a note, so I'd want time to test it carefully.
+5. **Pagination and better search.** The list returns every match. Search looks for exact text, so I'd move to full-text search as teams collect more notes.
+6. **Login and team management.** I'd use an identity provider, such as Amazon Cognito, to handle login and issue the tokens, instead of building that into the service. Teams and members are sample data for now, so they'd need endpoints to manage them.
 
 ### Before production
 
