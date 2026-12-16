@@ -30,6 +30,7 @@ public static class UpdateNote
 
         note.Title = request.Title!;
         note.Body = request.Body ?? "";
+        note.Status = request.Status!.Value;
         note.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
 
