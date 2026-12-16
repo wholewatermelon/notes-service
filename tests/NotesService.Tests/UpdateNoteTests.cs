@@ -113,6 +113,18 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equivalent(new { Title = "Original", Status = NoteStatus.Published }, stored);
     }
 
+    [Fact]
+    public async Task UpdateNote_InvalidTitleBodyAndMissingStatus_Returns400WithAllErrors()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = " ", body = new string('a', 10_001) });
+
+        await AssertValidationErrorsAsync(response, "title", "body", "status");
+    }
+
     [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
