@@ -26,7 +26,7 @@
 
 ### In scope
 - Notes CRUD: title, body, author, team, created/updated timestamps
-- Team sharing: a note belongs to one team, and that team's members can read and edit it
+- Team sharing: a note belongs to one team. Members can read it once published; only the author can edit it
 - JWT bearer authentication (tokens issued outside the service)
 - Optimistic concurrency on edits with ETag / If-Match
 - SQLite persistence with EF Core
@@ -35,6 +35,7 @@
 - Login, registration and token issuing
 - Search, filtering, pagination and tags
 - Sharing a note across teams
+- **Team editing of published notes, with each edit creating a draft (top v2 feature)**
 - OpenAPI polish
 
 ## Design choices to write up (fill in as they happen)
