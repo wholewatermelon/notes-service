@@ -1,8 +1,9 @@
 # PLAN.md — notes-service
 
 ## Assignment
-- Build a **notetaking backend** that teams use and share.
-- Users capture their notes and work with them.
+- Build the backend for a note-taking service "used and shared amongst several small teams".
+- Users need somewhere to capture and work with their notes.
+- How I read this: several teams share one service, and each team's notes stay separate (`DECISIONS.md`, decision 21).
 - The service must be a **REST service**.
 - **The candidate makes all decisions and decides what is in scope.**
 
@@ -69,4 +70,6 @@ Subagents build each piece test first, following `CLAUDE.md`. Every change is re
 | 3 | List and delete (parallel with 4) | Sonnet | Claude (lead) |
 | 4 | Edit and publish (parallel with 3) | Sonnet | Claude (lead) |
 | 5 | Final check of the whole service | Claude (lead) fixes | New Opus agent |
-| 6 | README | Claude (lead) | Me |
+| 6 | Security scan | Claude (lead) fixes | Another Opus agent |
+| 7 | README | Claude (lead) | Me |
+| 8 | Search (added after the first plan) | Sonnet | Claude (lead) |

@@ -50,8 +50,8 @@ REST service backend for a note-taking app. **Timed challenge: deadline is 01:35
 - Mention the time remaining at each checkpoint.
 
 ## Definition of done
-- [ ] All tests pass (`dotnet test`)
-- [ ] Build has no warnings
-- [ ] README explains how to build, run and test
-- [ ] `DECISIONS.md` and `NOTES.md` are up to date
-- [ ] Final commit pushed or handed in
+- [x] All tests pass (`dotnet test`)
+- [x] Build has no warnings
+- [x] README explains how to build, run and test
+- [x] `DECISIONS.md` and `NOTES.md` are up to date
+- [x] Final commit pushed or handed in

@@ -11,6 +11,8 @@ Small defaults only. Decisions are in `DECISIONS.md`.
 - Titles are required, up to 200 characters. Bodies can be empty, up to 10,000 characters.
 - Titles are stored as sent, without trimming spaces.
 - Lists show the most recently updated notes first, with ties broken by ID so the order is stable.
+- Search ignores spaces around the text. An empty search returns the normal list.
+- If another request deletes a note during an edit or delete, the response is 404.
 - Timestamps are UTC `DateTime`, because EF Core can't sort `DateTimeOffset` in SQLite.
 
 ## Nice to have (deliberately skipped)

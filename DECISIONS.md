@@ -141,4 +141,4 @@ Claude proposed these details while building the approved plan, along with the r
 - **Decision:** `GET /teams/{teamId}/notes?search=text` finds notes whose title or body contains the text. It was out of scope in the original plan.
 - **Why:** the assignment says people need to "work with" their notes, and that includes finding them.
 - **How it stays safe:** it filters the existing list, so the same rule still hides teammates' drafts and other teams' notes.
-- **Tradeoff:** it matches exact text and checks every note the person can see, which is fine for small teams. It ignores case for English letters only, because of how SQLite compares text. Full-text search would be the next step.
+- **Tradeoff:** it only finds the text as it's typed, and checks every note the person can see, which is fine for small teams. It ignores case for English letters only, because of how SQLite compares text. Full-text search would be the next step.

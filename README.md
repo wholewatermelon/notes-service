@@ -86,7 +86,7 @@ A plain `X-User-Id` header would be quicker to build and try, but anyone could i
 2. **A production database.** SQLite allows one write at a time and keeps its data in a local file, so it wouldn't suit several copies of the service. I'd move to PostgreSQL or SQL Server, with migrations. I considered a document database, because notes look like documents, but who can see a note depends on relationships between users, teams and notes, which suits a relational database. I'd reconsider if notes became rich, nested content.
 3. **`PATCH` for partial edits.** `PUT` replaces the whole note and requires the status, so a client can't unpublish a note by forgetting to send it.
 4. **Sharing a note with other teams.** Each note belongs to one team for now. This would change the rule that decides who can see a note, so I'd want time to test it carefully.
-5. **Pagination and better search.** The list returns every match. Search looks for exact text, so I'd move to full-text search as teams collect more notes.
+5. **Pagination and better search.** The list returns every match. Search only finds the text as it's typed, so I'd move to full-text search as teams collect more notes.
 6. **Login and team management.** I'd use an identity provider, such as Amazon Cognito, to handle login and issue the tokens, instead of building that into the service. Teams and members are sample data for now, so they'd need endpoints to manage them.
 
 ### Before production
@@ -100,7 +100,7 @@ A security scan found no vulnerabilities, but I'd do these before a real deploym
 
 ## How I worked
 
-I worked test first and directed AI agents, with every change reviewed before it was merged. The tests kept the agents in check, and you have to understand what you're building to write them. The commit history shows the failing test before the code for most behaviors.
+I worked test first and directed AI agents, with every code change reviewed before it was merged. The tests kept the agents in check, and you have to understand what you're building to write them. The commit history shows the failing test before the code for most behaviors.
 
 - [`DECISIONS.md`](DECISIONS.md): every decision, and why
 - [`PLAN.md`](PLAN.md): scope and build order
