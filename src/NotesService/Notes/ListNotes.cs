@@ -17,7 +17,7 @@ public static class ListNotes
         if (!string.IsNullOrWhiteSpace(search))
         {
             var pattern = $"%{search.Trim()}%";
-            query = query.Where(n => EF.Functions.Like(n.Title, pattern, "\\"));
+            query = query.Where(n => EF.Functions.Like(n.Title, pattern, "\\") || EF.Functions.Like(n.Body, pattern, "\\"));
         }
 
         var notes = await query
