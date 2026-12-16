@@ -67,3 +67,9 @@ I approved these as proposed. The reasons are the ones given in the proposal.
 - **Alternatives considered:** defaulting to draft (a typo fix could hide a published note from the team), or keeping the current status (`PUT` would then replace some fields but not others).
 - **Tradeoff:** clients must always send the status, even to change only the title.
 - **v2:** a separate `PATCH` endpoint for partial edits, where fields that aren't sent stay as they are.
+
+## 15. Stay relational for a production database (v2)
+- **Decision:** move from SQLite to PostgreSQL or SQL Server, with migrations, before a real deployment.
+- **Why:** SQLite allows one write at a time and keeps its data in a local file, so it wouldn't suit several copies of the service. Who can see a note depends on relationships between users, teams and notes, which suits a relational database.
+- **Alternative considered:** a document database, such as DynamoDB or MongoDB, because notes look like documents and their structure could change freely. It would mean redesigning the data model and queries, while a relational move mostly means changing the EF Core provider and adding migrations.
+- **I'd reconsider if:** notes became rich, nested content, or the service outgrew a single relational database.

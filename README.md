@@ -81,10 +81,10 @@ A plain `X-User-Id` header would be quicker to build and try, but anyone could i
 ## What I'd change with more time
 
 1. **Team editing.** Teammates could edit a published note, with each edit creating a draft. This needs separate draft and published versions, and conflict protection (ETag / If-Match) so people don't overwrite each other.
-2. **`PATCH` for partial edits.** `PUT` replaces the whole note and requires the status, so a client can't unpublish a note by forgetting to send it.
-3. **Pagination and search.** The list returns every note you can see.
-4. **Login and team management.** I'd use an identity provider, such as Amazon Cognito, to handle login and issue the tokens, instead of building that into the service. Teams and members are sample data for now, so they'd need endpoints to manage them.
-5. **Database migrations**, so the schema can change without losing notes.
+2. **A production database.** SQLite allows one write at a time and keeps its data in a local file, so it wouldn't suit several copies of the service. I'd move to PostgreSQL or SQL Server, with migrations. I considered a document database, because notes look like documents, but who can see a note depends on relationships between users, teams and notes, which suits a relational database. I'd reconsider if notes became rich, nested content.
+3. **`PATCH` for partial edits.** `PUT` replaces the whole note and requires the status, so a client can't unpublish a note by forgetting to send it.
+4. **Pagination and search.** The list returns every note you can see.
+5. **Login and team management.** I'd use an identity provider, such as Amazon Cognito, to handle login and issue the tokens, instead of building that into the service. Teams and members are sample data for now, so they'd need endpoints to manage them.
 
 ### Before production
 
