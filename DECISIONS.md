@@ -73,3 +73,10 @@ I approved these as proposed. The reasons are the ones given in the proposal.
 - **Why:** SQLite allows one write at a time and keeps its data in a local file, so it wouldn't suit several copies of the service. Who can see a note depends on relationships between users, teams and notes, which suits a relational database.
 - **Alternative considered:** a document database, such as DynamoDB or MongoDB, because notes look like documents and their structure could change freely. It would mean redesigning the data model and queries, while a relational move mostly means changing the EF Core provider and adding migrations.
 - **I'd reconsider if:** notes became rich, nested content, or the service outgrew a single relational database.
+
+## 16. When someone leaves a team
+- **v1 behavior:** access follows current team membership, checked on every request, so someone who leaves loses access right away, including to their own notes there. Their published notes stay readable by the team, but nobody can change them. Their drafts stay stored, but nobody can see them. Notes don't move when someone joins another team.
+- **Why it's acceptable for now:** v1 has no endpoints for joining or leaving a team, so it can't come up through the API.
+- **Decision for v2, published notes:** team editing (decision 6) lets any teammate keep a former member's note up to date, so a team admin role may not be needed.
+- **Decision for v2, drafts:** they stay private to the author, even after the author leaves.
+- **Still open for v2:** whether teammates can also unpublish or delete a former member's note, and how former members reach their drafts.
