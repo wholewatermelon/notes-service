@@ -9,5 +9,5 @@ namespace NotesService.Notes;
 public static class NoteVisibility
 {
     public static IQueryable<Note> VisibleTo(this IQueryable<Note> notes, string userId) =>
-        notes.Where(n => n.AuthorId == userId);
+        notes.Where(n => n.Status == NoteStatus.Published || n.AuthorId == userId);
 }
