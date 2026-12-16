@@ -44,7 +44,16 @@ public static class UpdateNote
         note.Body = request.Body ?? "";
         note.Status = request.Status!.Value;
         note.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync();
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another request deleted the note after this one loaded it.
+            return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound);
+        }
 
         return TypedResults.Ok(NoteResponse.From(note));
     }
