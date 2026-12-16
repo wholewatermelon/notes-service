@@ -94,6 +94,18 @@ public class CreateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         await AssertValidationErrorAsync(response, "body");
     }
 
+    [Fact]
+    public async Task CreateNote_BodyOmitted_Returns201WithEmptyBody()
+    {
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PostAsJsonAsync($"/teams/{TestData.Team1}/notes", new { title = "Title only" });
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var note = await response.Content.ReadFromJsonAsync<NoteJson>();
+        Assert.Equal("", note!.Body);
+    }
+
     private static async Task AssertValidationErrorAsync(HttpResponseMessage response, string field)
     {
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
