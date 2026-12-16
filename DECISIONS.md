@@ -17,7 +17,7 @@ Decisions I made, and why. "Tradeoffs discussed" are points raised while decidin
 
 ## 4. JWT for identity
 - **Decision:** JWT bearer tokens, over a plain `X-User-Id` header.
-- **Why:** it's closer to the industry standard, and I'm used to it from OAuth and Amazon Cognito, at work and in side projects.
+- **Why:** it's closer to the industry standard, and I've used it with OAuth, and with Amazon Cognito in my side projects.
 - **Tradeoffs discussed:** callers can't impersonate someone by editing a header, but reviewers must generate a token to try the API.
 
 ## 5. AI agents build, with code review on every change
