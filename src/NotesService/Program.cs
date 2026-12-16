@@ -34,9 +34,11 @@ builder.Services.AddAuthorization();
 // Every error response, including bare ones like 401, gets a ProblemDetails body.
 builder.Services.AddProblemDetails();
 
-// Enums travel as lowercase names ("draft", "published") rather than numbers.
+// Enums travel as lowercase names ("draft", "published"). Numbers are rejected on input, so a
+// client can't depend on the enum's order.
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)));
 
 // The connection string is read when the context is created, so tests can override it.
 builder.Services.AddDbContext<NotesDbContext>(options =>
