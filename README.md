@@ -83,7 +83,7 @@ A plain `X-User-Id` header would be quicker to build and try, but anyone could i
 1. **Team editing.** Teammates could edit a published note, with each edit creating a draft. This needs separate draft and published versions, and conflict protection (ETag / If-Match) so people don't overwrite each other.
 2. **`PATCH` for partial edits.** `PUT` replaces the whole note and requires the status, so a client can't unpublish a note by forgetting to send it.
 3. **Pagination and search.** The list returns every note you can see.
-4. **Team management and login.** Teams and members are sample data for now.
+4. **Login and team management.** I'd use an identity provider, such as Amazon Cognito, to handle login and issue the tokens, instead of building that into the service. Teams and members are sample data for now, so they'd need endpoints to manage them.
 5. **Database migrations**, so the schema can change without losing notes.
 
 ### Before production

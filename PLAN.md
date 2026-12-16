@@ -12,13 +12,13 @@
 3. **Tradeoffs**: choices are deliberate, explained and justified.
 
 ## Deliverables
-- [ ] GitHub repo link with all code and tests (https://github.com/wholewatermelon/notes-service)
-- [ ] README containing:
-  - [ ] How to build, run and test
-  - [ ] Link to `docs/postman.md` (how to try the API), committed with the collection once it's tested
-  - [ ] **2–3 design choices** that took the most time, with the tradeoffs
-  - [ ] **What I'd change with more time**
-- [ ] Commit history. It comes with the repo automatically; just don't squash or rewrite history. Small TDD commits (`test:` / `feat:` / `refactor:`) make the process visible.
+- [x] GitHub repo link with all code and tests (https://github.com/wholewatermelon/notes-service)
+- [x] README containing:
+  - [x] How to build, run and test
+  - [x] Link to `docs/postman.md` (how to try the API), committed with the collection once it's tested
+  - [x] **2–3 design choices** that took the most time, with the tradeoffs
+  - [x] **What I'd change with more time**
+- [x] Commit history. It comes with the repo automatically; just don't squash or rewrite history. Small TDD commits (`test:` / `feat:` / `refactor:`) make the process visible.
 
 ## Time
 - Deadline: **01:35 MST (2026-12-16)**. At 22:49 there was 2h46m left.
@@ -42,10 +42,10 @@
 - **Team editing of published notes, with each edit creating a draft (top v2 feature)**
 - OpenAPI polish
 
-## Design choices to write up (fill in as they happen)
-1.
-2.
-3.
+## Design choices written up in the README
+1. Ownership, with draft and published notes
+2. SQLite instead of in-memory storage
+3. JWT instead of a user ID header
 
 ## API
 All routes need a valid JWT, or they return 401. Non-members of the team get 404. Errors use `ProblemDetails`.
