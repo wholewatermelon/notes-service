@@ -6,7 +6,7 @@ namespace NotesService.Notes;
 
 public static class CreateNote
 {
-    public record Request(string? Title, string Body);
+    public record Request(string? Title, string? Body);
 
     public static void MapCreateNote(this RouteGroupBuilder notes) =>
         notes.MapPost("/", Handle);
@@ -26,7 +26,7 @@ public static class CreateNote
             TeamId = teamId,
             AuthorId = user.GetUserId(),
             Title = request.Title!,
-            Body = request.Body,
+            Body = request.Body ?? "",
             Status = NoteStatus.Draft,
             CreatedAt = now,
             UpdatedAt = now,
