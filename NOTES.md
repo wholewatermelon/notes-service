@@ -14,4 +14,4 @@ Small defaults only. Decisions are in `DECISIONS.md`.
 - Timestamps are UTC `DateTime`, because EF Core can't sort `DateTimeOffset` in SQLite.
 
 ## Nice to have (deliberately skipped)
--
+See "Out of scope" in `PLAN.md`.

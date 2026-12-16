@@ -179,11 +179,12 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
     }
 
     [Theory]
-    [InlineData(TestData.Team2)] // a note in another team
-    [InlineData(TestData.Team1)] // someone else's draft
-    public async Task UpdateNote_NoteNotVisibleToCaller_Returns404ProblemDetails(int noteTeamId)
+    [InlineData(TestData.Team2, TestData.Carol, NoteStatus.Published)] // another team's note
+    [InlineData(TestData.Team1, TestData.Alice, NoteStatus.Draft)] // a teammate's draft
+    public async Task UpdateNote_NoteNotVisibleToCaller_Returns404ProblemDetails(
+        int noteTeamId, string authorId, NoteStatus noteStatus)
     {
-        var note = await factory.InsertNoteAsync(noteTeamId, noteTeamId == TestData.Team1 ? TestData.Alice : TestData.Carol, NoteStatus.Draft);
+        var note = await factory.InsertNoteAsync(noteTeamId, authorId, noteStatus);
         var client = factory.CreateClientAs(TestData.Bob);
 
         var response = await client.PutAsJsonAsync(
