@@ -8,6 +8,10 @@ namespace NotesService.Notes;
 /// </summary>
 public static class NoteVisibility
 {
-    public static IQueryable<Note> VisibleTo(this IQueryable<Note> notes, string userId) =>
-        notes.Where(n => n.Status == NoteStatus.Published || n.AuthorId == userId);
+    /// <summary>
+    /// Notes in the team that are published, or are the caller's own drafts. Assumes the caller's team
+    /// membership was already checked (TeamMembershipFilter).
+    /// </summary>
+    public static IQueryable<Note> VisibleTo(this IQueryable<Note> notes, int teamId, string userId) =>
+        notes.Where(n => n.TeamId == teamId && (n.Status == NoteStatus.Published || n.AuthorId == userId));
 }

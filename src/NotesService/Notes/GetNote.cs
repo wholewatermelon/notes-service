@@ -12,7 +12,7 @@ public static class GetNote
 
     private static async Task<IResult> Handle(int teamId, Guid id, ClaimsPrincipal user, NotesDbContext db)
     {
-        var note = await db.Notes.VisibleTo(user.GetUserId()).FirstOrDefaultAsync(n => n.Id == id);
+        var note = await db.Notes.VisibleTo(teamId, user.GetUserId()).FirstOrDefaultAsync(n => n.Id == id);
 
         return note is null
             ? TypedResults.Problem(statusCode: StatusCodes.Status404NotFound)
