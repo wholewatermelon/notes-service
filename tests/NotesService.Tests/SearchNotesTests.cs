@@ -1,0 +1,31 @@
+using System.Net.Http.Json;
+using NotesService.Data;
+using NotesService.Tests.Infrastructure;
+
+namespace NotesService.Tests;
+
+/// <summary>
+/// GET /teams/{teamId}/notes?search=... Tests share one database, so each uses its own unique search
+/// text and asserts on specific note IDs.
+/// </summary>
+public class SearchNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiFactory>
+{
+    private async Task<Guid[]> SearchAsAsync(string userId, string search, int teamId = TestData.Team1)
+    {
+        var client = factory.CreateClientAs(userId);
+        var notes = await client.GetFromJsonAsync<NoteJson[]>(
+            $"/teams/{teamId}/notes?search={Uri.EscapeDataString(search)}");
+        return notes!.Select(n => n.Id).ToArray();
+    }
+
+    [Fact]
+    public async Task SearchNotes_TextInTitle_ReturnsOnlyMatchingNote()
+    {
+        var match = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "zq1title standup");
+        await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "Unrelated");
+
+        var ids = await SearchAsAsync(TestData.Alice, "zq1title");
+
+        Assert.Equal([match.Id], ids);
+    }
+}

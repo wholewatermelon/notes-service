@@ -11,7 +11,7 @@ public static class TestNotes
 {
     public static async Task<Note> InsertNoteAsync(
         this NotesApiFactory factory, int teamId, string authorId, NoteStatus status, string title = "A note",
-        DateTime? updatedAt = null)
+        DateTime? updatedAt = null, string body = "Some text")
     {
         var now = updatedAt ?? DateTime.UtcNow;
         var note = new Note
@@ -20,7 +20,7 @@ public static class TestNotes
             TeamId = teamId,
             AuthorId = authorId,
             Title = title,
-            Body = "Some text",
+            Body = body,
             Status = status,
             CreatedAt = now,
             UpdatedAt = now,
