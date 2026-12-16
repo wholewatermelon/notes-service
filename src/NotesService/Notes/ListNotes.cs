@@ -16,7 +16,7 @@ public static class ListNotes
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var pattern = $"%{search.Trim()}%";
+            var pattern = $"%{EscapeLike(search.Trim())}%";
             query = query.Where(n => EF.Functions.Like(n.Title, pattern, "\\") || EF.Functions.Like(n.Body, pattern, "\\"));
         }
 
@@ -26,4 +26,8 @@ public static class ListNotes
 
         return TypedResults.Ok(notes.Select(NoteResponse.From));
     }
+
+    // Makes %, _ and the escape character match themselves instead of acting as LIKE wildcards.
+    private static string EscapeLike(string text) =>
+        text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }
