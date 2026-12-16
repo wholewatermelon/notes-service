@@ -28,6 +28,18 @@ public static class UpdateNote
             return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
         }
 
+        var errors = NoteValidation.Validate(request.Title, request.Body);
+        if (request.Status is null)
+        {
+            // Required, so a client that forgets it can't silently unpublish a note.
+            errors["status"] = ["Status is required (draft or published)."];
+        }
+
+        if (errors.Count > 0)
+        {
+            return TypedResults.ValidationProblem(errors);
+        }
+
         note.Title = request.Title!;
         note.Body = request.Body ?? "";
         note.Status = request.Status!.Value;
