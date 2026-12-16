@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NotesService.Data;
@@ -96,6 +98,22 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
     }
 
     [Theory]
+    [InlineData("{ \"title\": \"T\", \"body\": \"B\" }")]
+    [InlineData("{ \"title\": \"T\", \"body\": \"B\", \"status\": null }")]
+    public async Task UpdateNote_StatusMissingOrNull_Returns400WithStatusErrorAndLeavesNoteUnchanged(string json)
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "Original");
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PutAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new StringContent(json, Encoding.UTF8, "application/json"));
+
+        await AssertValidationErrorsAsync(response, "status");
+        var stored = await ReadStoredNoteAsync(note.Id);
+        Assert.Equivalent(new { Title = "Original", Status = NoteStatus.Published }, stored);
+    }
+
+    [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
     public async Task UpdateNote_NoteNotVisibleToCaller_Returns404ProblemDetails(int noteTeamId)
@@ -145,6 +163,13 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equivalent(
             new { Title = "Original", Body = "Some text", Status = NoteStatus.Published, note.UpdatedAt },
             stored);
+    }
+
+    private static async Task AssertValidationErrorsAsync(HttpResponseMessage response, params string[] fields)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
+        Assert.Equal(fields.Order(), problem!.Errors.Keys.Order());
     }
 
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
