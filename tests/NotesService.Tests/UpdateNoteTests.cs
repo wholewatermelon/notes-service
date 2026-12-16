@@ -53,6 +53,33 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
             (stored.Id, stored.AuthorId, stored.TeamId, stored.CreatedAt, stored.UpdatedAt > stored.CreatedAt));
     }
 
+    [Fact]
+    public async Task UpdateNote_PublishDraft_TeammateCanThenReadIt()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var alice = factory.CreateClientAs(TestData.Alice);
+        var bob = factory.CreateClientAs(TestData.Bob);
+
+        var update = await alice.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = "Shared", body = "", status = "published" });
+        var read = await bob.GetAsync($"/teams/{TestData.Team1}/notes/{note.Id}");
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (update.StatusCode, read.StatusCode));
+    }
+
+    [Fact]
+    public async Task UpdateNote_PublishDraft_ReturnsPublishedStatus()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        var response = await client.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = "Shared", body = "", status = "published" });
+
+        var updated = await response.Content.ReadFromJsonAsync<NoteJson>();
+        Assert.Equal("published", updated!.Status);
+    }
+
     [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
