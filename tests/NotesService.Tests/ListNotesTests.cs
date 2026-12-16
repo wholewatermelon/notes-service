@@ -28,4 +28,14 @@ public class ListNotesTests(NotesApiFactory factory) : IClassFixture<NotesApiFac
         Assert.Contains(published.Id, notes.Select(n => n.Id));
         Assert.Contains(ownDraft.Id, notes.Select(n => n.Id));
     }
+
+    [Fact]
+    public async Task ListNotes_TeammatesDraft_IsNotReturned()
+    {
+        var teammatesDraft = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+
+        var notes = await ListAsAsync(TestData.Bob);
+
+        Assert.DoesNotContain(teammatesDraft.Id, notes.Select(n => n.Id));
+    }
 }
