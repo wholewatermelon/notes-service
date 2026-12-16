@@ -9,6 +9,7 @@ Small defaults only. Decisions are in `DECISIONS.md`.
 - Team IDs are integers (sample teams 1 and 2). Note IDs are GUIDs, so they can't be guessed by counting.
 - The schema is created at startup with `EnsureCreated`, with no migrations in v1. If the model changes, delete `src/NotesService/notes.db`.
 - Titles are required, up to 200 characters. Bodies can be empty, up to 10,000 characters.
+- Titles are stored as sent, without trimming spaces.
 - Timestamps are UTC `DateTime`, because EF Core can't sort `DateTimeOffset` in SQLite.
 
 ## Nice to have (deliberately skipped)
