@@ -14,7 +14,7 @@ public static class ListNotes
     {
         var notes = await db.Notes.AsNoTracking()
             .VisibleTo(teamId, user.GetUserId())
-            .OrderByDescending(n => n.UpdatedAt)
+            .OrderByDescending(n => n.UpdatedAt).ThenBy(n => n.Id)
             .ToListAsync();
 
         return TypedResults.Ok(notes.Select(NoteResponse.From));
