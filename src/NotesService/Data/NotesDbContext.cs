@@ -21,6 +21,11 @@ public class NotesDbContext(DbContextOptions<NotesDbContext> options) : DbContex
             note.HasOne<Team>().WithMany().HasForeignKey(n => n.TeamId);
             note.Property(n => n.Status).HasConversion<string>();
             note.HasIndex(n => n.TeamId);
+
+            // SQLite doesn't store DateTimeKind; everything is written as UTC, so mark it UTC on the way
+            // back out and the JSON keeps its "Z".
+            note.Property(n => n.CreatedAt).HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+            note.Property(n => n.UpdatedAt).HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         });
 
         SampleData.Seed(modelBuilder);
