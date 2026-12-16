@@ -10,10 +10,17 @@ public static class ListNotes
     public static void MapListNotes(this RouteGroupBuilder notes) =>
         notes.MapGet("/", Handle);
 
-    private static async Task<IResult> Handle(int teamId, ClaimsPrincipal user, NotesDbContext db)
+    private static async Task<IResult> Handle(int teamId, string? search, ClaimsPrincipal user, NotesDbContext db)
     {
-        var notes = await db.Notes.AsNoTracking()
-            .VisibleTo(teamId, user.GetUserId())
+        var query = db.Notes.AsNoTracking().VisibleTo(teamId, user.GetUserId());
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            query = query.Where(n => EF.Functions.Like(n.Title, pattern, "\\"));
+        }
+
+        var notes = await query
             .OrderByDescending(n => n.UpdatedAt).ThenBy(n => n.Id)
             .ToListAsync();
 
