@@ -49,4 +49,37 @@ public class DeleteNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, await GetStatusAsAsync(TestData.Alice, TestData.Team1, published.Id));
     }
+
+    [Fact]
+    public async Task DeleteNote_TeammatesDraft_Returns404ProblemDetailsAndDraftSurvives()
+    {
+        var draft = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+
+        var response = await DeleteAsAsync(TestData.Bob, TestData.Team1, draft.Id);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.OK, await GetStatusAsAsync(TestData.Alice, TestData.Team1, draft.Id));
+    }
+
+    [Fact]
+    public async Task DeleteNote_NoteOfAnotherTeam_Returns404ProblemDetailsAndNoteSurvives()
+    {
+        var otherTeamsNote = await factory.InsertNoteAsync(TestData.Team2, TestData.Carol, NoteStatus.Published);
+
+        var response = await DeleteAsAsync(TestData.Alice, TestData.Team1, otherTeamsNote.Id);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.OK, await GetStatusAsAsync(TestData.Carol, TestData.Team2, otherTeamsNote.Id));
+    }
+
+    [Fact]
+    public async Task DeleteNote_NoteDoesNotExist_Returns404ProblemDetails()
+    {
+        var response = await DeleteAsAsync(TestData.Alice, TestData.Team1, Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 }
