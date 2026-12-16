@@ -47,8 +47,8 @@ The tests send HTTP requests to the real app, with signed JWTs and a temporary S
 
 | Request | Success | Errors |
 |---|---|---|
-| `POST /teams/{teamId}/notes` | 201, created as a draft | 400 |
-| `GET /teams/{teamId}/notes` | 200, published notes plus your own drafts. Add `?search=text` to search titles and bodies | |
+| `POST /teams/{teamId}/notes` | 201, created as a draft | 400, 404 |
+| `GET /teams/{teamId}/notes` | 200, published notes plus your own drafts. Add `?search=text` to search titles and bodies | 404 |
 | `GET /teams/{teamId}/notes/{id}` | 200 | 404 |
 | `PUT /teams/{teamId}/notes/{id}` | 200; replaces title, body and status | 400, 403, 404 |
 | `DELETE /teams/{teamId}/notes/{id}` | 204 | 403, 404 |
