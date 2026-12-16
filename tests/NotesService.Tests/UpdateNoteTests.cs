@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using NotesService.Data;
 using NotesService.Tests.Infrastructure;
 
@@ -47,10 +49,44 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         await AssertProblemAsync(response, HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task UpdateNote_TeammateUpdatesPublishedNote_Returns403ProblemDetails()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published);
+        var client = factory.CreateClientAs(TestData.Bob);
+
+        var response = await client.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = "Hijack", body = "Changed", status = "draft" });
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task UpdateNote_TeammateUpdatesPublishedNote_LeavesNoteUnchanged()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published, title: "Original");
+        var client = factory.CreateClientAs(TestData.Bob);
+
+        await client.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = "Hijack", body = "Changed", status = "draft" });
+
+        var stored = await ReadStoredNoteAsync(note.Id);
+        Assert.Equivalent(
+            new { Title = "Original", Body = "Some text", Status = NoteStatus.Published, note.UpdatedAt },
+            stored);
+    }
+
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode expected)
     {
         Assert.Equal(
             (expected, "application/problem+json"),
             (response.StatusCode, response.Content.Headers.ContentType?.MediaType));
+    }
+
+    private async Task<Note> ReadStoredNoteAsync(Guid id)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
+        return await db.Notes.AsNoTracking().SingleAsync(n => n.Id == id);
     }
 }
