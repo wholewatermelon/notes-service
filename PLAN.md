@@ -15,6 +15,7 @@
 - [ ] GitHub repo link with all code and tests (https://github.com/wholewatermelon/notes-service)
 - [ ] README containing:
   - [ ] How to build, run and test
+  - [ ] Link to `docs/postman.md` (how to try the API), committed with the collection once it's tested
   - [ ] **2–3 design choices** that took the most time, with the tradeoffs
   - [ ] **What I'd change with more time**
 - [ ] Commit history. It comes with the repo automatically; just don't squash or rewrite history. Small TDD commits (`test:` / `feat:` / `refactor:`) make the process visible.
