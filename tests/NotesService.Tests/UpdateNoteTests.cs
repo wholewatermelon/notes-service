@@ -37,6 +37,22 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equivalent(new { Title = "New title", Body = "New body" }, stored);
     }
 
+    [Fact]
+    public async Task UpdateNote_AuthorReplacesNote_MovesUpdatedAtForwardAndKeepsIdentityFields()
+    {
+        var note = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Draft);
+        await SetTimestampsAsync(note.Id, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var client = factory.CreateClientAs(TestData.Alice);
+
+        await client.PutAsJsonAsync(
+            $"/teams/{TestData.Team1}/notes/{note.Id}", new { title = "New title", body = "", status = "draft" });
+
+        var stored = await ReadStoredNoteAsync(note.Id);
+        Assert.Equal(
+            (note.Id, TestData.Alice, TestData.Team1, new DateTime(2020, 1, 1), true),
+            (stored.Id, stored.AuthorId, stored.TeamId, stored.CreatedAt, stored.UpdatedAt > stored.CreatedAt));
+    }
+
     [Theory]
     [InlineData(TestData.Team2)] // a note in another team
     [InlineData(TestData.Team1)] // someone else's draft
@@ -101,5 +117,16 @@ public class UpdateNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
         return await db.Notes.AsNoTracking().SingleAsync(n => n.Id == id);
+    }
+
+    /// <summary>Back-dates a note, so "updatedAt moved forward" needs no sleeping.</summary>
+    private async Task SetTimestampsAsync(Guid id, DateTime at)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
+        var note = await db.Notes.SingleAsync(n => n.Id == id);
+        note.CreatedAt = at;
+        note.UpdatedAt = at;
+        await db.SaveChangesAsync();
     }
 }
