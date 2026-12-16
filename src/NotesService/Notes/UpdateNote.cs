@@ -22,6 +22,12 @@ public static class UpdateNote
             return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound);
         }
 
+        // Visible but not theirs: a published note. Only the author may change it (DECISIONS.md #6, #10).
+        if (note.AuthorId != user.GetUserId())
+        {
+            return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
+        }
+
         note.Title = request.Title!;
         note.Body = request.Body ?? "";
         await db.SaveChangesAsync();
