@@ -26,4 +26,16 @@ public class DeleteNoteTests(NotesApiFactory factory) : IClassFixture<NotesApiFa
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, await GetStatusAsAsync(TestData.Alice, TestData.Team1, draft.Id));
     }
+
+    [Fact]
+    public async Task DeleteNote_TeammatesPublishedNote_Returns403ProblemDetailsAndNoteSurvives()
+    {
+        var published = await factory.InsertNoteAsync(TestData.Team1, TestData.Alice, NoteStatus.Published);
+
+        var response = await DeleteAsAsync(TestData.Bob, TestData.Team1, published.Id);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.OK, await GetStatusAsAsync(TestData.Alice, TestData.Team1, published.Id));
+    }
 }
